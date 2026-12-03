@@ -268,6 +268,26 @@ h1.lt{font-size:24px;font-weight:700;text-align:center;margin:0 0 12px}
 .vnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .vnav .btn{display:flex;align-items:center;justify-content:center;gap:6px}
 .empty{text-align:center;color:var(--sub)}
+
+/* ===== 第16課 クリスマスクイズ ===== */
+.xlist{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.xrow{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center}
+.xpic{position:relative;width:92px;height:92px}
+.xpic img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
+.xpic .emo{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.xname{font-size:20px;font-weight:700;line-height:1.5;margin-bottom:2px}
+.xs{display:flex;align-items:center;gap:8px;font-size:17px;line-height:1.9;padding-top:.2em}
+.xs .n{flex:none;font-size:13px;font-weight:500;color:var(--sub)}
+.xs .t{flex:1;min-width:0}
+.xq{min-height:220px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.xq .xs{font-size:clamp(19px,5.4vw,23px)}
+.xans{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px}
+.xbig{position:relative;width:min(240px,60vw);height:min(240px,60vw)}
+.xbig img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
+.xbig .emo{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:96px}
+.xans .xname{font-size:26px}
+.xtips{font-size:15px;line-height:1.8;padding-left:1.3em;margin-top:6px}
+.xdraw{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 14px}
 </style>
 </head>
 <body data-theme="blue">
@@ -364,12 +384,18 @@ h1.lt{font-size:24px;font-weight:700;text-align:center;margin:0 0 12px}
 
 <script>
 /* ===== 設定 ===== */
-const VERSION = "v3.7.0";
+const VERSION = "v3.8.2";
 // Apps Script 網頁應用程式的網址（/exec 結尾）
 const API = "https://script.google.com/macros/s/AKfycbwESuZ5Hv3EYKhub4Rmzfzn2Yyhv4lfEOa8trqYYDUDz1MV4ah3ET6n-WFMrmVw5N59nQ/exec";
 
 /* ===== 課程（新的一課往上加；classes 寫哪些班級看得到，老師全部都看得到） ===== */
 const LESSONS=[
+ {id:"20261203",label:"2026-12-03 第16課",title:"クリスマスクイズ",classes:["會計社團"],sections:[
+   {key:"grammar",name:"文法說明",type:"slides",slides:"l16b"},
+   {key:"meet",name:"認識卡片",type:"xmeet"},
+   {key:"quiz",name:"猜猜看",type:"xquiz"},
+   {key:"draw",name:"抽卡",type:"xdraw"},
+ ]},
  {id:"20261129",label:"2026-11-29",title:"模擬面試",classes:["林妹"],sections:[
    {key:"iq",name:"題目卡",type:"interview"},
    {key:"save",name:"救命句",type:"phrases"},
@@ -636,10 +662,10 @@ function buildSecNav(){
   $("#secNav").innerHTML=lesson.sections.map(s=>`<button class="pill${s===sec?" on":""}" data-k="${s.key}">${s.name}</button>`).join("");
   $$("#secNav button").forEach(b=>b.onclick=()=>{sec=lesson.sections.find(s=>s.key===b.dataset.k);buildSecNav();renderSec();window.scrollTo(0,0)});
 }
-function renderSec(){if(sec.type==="slides")renderSlides(sec.slides);else if(sec.type==="interview")renderInterview();else if(sec.type==="phrases")renderPhrases();else if(sec.type==="notes")renderNotes();else renderPractice(sec.level)}
+function renderSec(){if(sec.type==="slides")renderSlides(sec.slides);else if(sec.type==="xmeet")renderXMeet();else if(sec.type==="xquiz")renderXQuiz();else if(sec.type==="xdraw")renderXDraw();else if(sec.type==="interview")renderInterview();else if(sec.type==="phrases")renderPhrases();else if(sec.type==="notes")renderNotes();else renderPractice(sec.level)}
 
 function renderSlides(key){
-  const list=SLIDES[key];let i=0;
+  const list=typeof SLIDES[key]==="function"?SLIDES[key]():SLIDES[key];let i=0;
   $("#view").innerHTML=`<div class="slides"><div class="track">${list.map(h=>`<div class="slide">${h}</div>`).join("")}</div></div>
   <div class="dots">${list.map(()=>"<i></i>").join("")}</div>
   <div class="btns"><button class="btn" id="prev">上一頁</button><button class="btn main" id="next">下一頁</button></div>`;
@@ -958,6 +984,113 @@ function renderVocab(){
   const ej=$("#exjp");if(ej){const t=()=>{V.zh=!V.zh;renderVocab()};ej.onclick=t;ej.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t()}}}
 }
 
+
+/* ===== 第16課 クリスマスクイズ（會計社團） =====
+   subj：主題（句子裡的寫法）；p1：①〜は〜が〜です；p2：②くて／で（句子＝subj＋は＋p） */
+// 圖片：いらすとや（blogger 網址；連不到時改顯示 emoji）
+const IRA="https://blogger.googleusercontent.com/img/b/R29vZ2xl/";
+const XIMG={
+ santa:IRA+"AVvXsEgZVtQ7fLOuF5vDgugmGgmZERPwsOLLbKDiBUdYtlRghZjhzmLoGvPJ6gWS6vad4EUfrk56zKP7oL155wOLbqpHxowF7wEuuEDxHCh2TQdUvELrRx-4AWXQB_tlrR3gDlsnGyEf3Eo9uHRB/s400/santa_claus_front.png",
+ reindeer:IRA+"AVvXsEh0WtD3APJlnhxvMgXLSc0KJSzCf3r_VMYWaAQC_9hcPxsbW7P3j2yUy-u_3vMCjTCG_yZWrwlk-rKY7LPmhaxcSB4peogj9S9QFyv2RNO36lLYaklHiN2q8_MOHpAA0XPQqFqbZDWzj0o/s400/christmas_reindeer.png",
+ snowman:IRA+"AVvXsEg5p7fMIFLzf34rKo28yjYN9Ruc1Nqbgpc1KU2243i4lbUS9OzV6ySdkAqfpOiRETNnDp92us_XiL8Zu2kT3UAjVeMatQUXGp0UhUuFwXDlPlDpm-xga6ezmZ7xGKc4OOWSO7jCQyPlpnY/s400/christmas_snowman.png",
+ tree:IRA+"AVvXsEjXpdOLXK-d9d0EYrUxNcWro_G8605UAvzd4ySyb3WfxyqbkMKRFLUuHHke4RnT33nxpqkOad1mNIqIBGbyFjyIVekjfPFBcWd4CRgFrSkIhlQ7eugx0F7Sdhw2fdL1n4VrIbG3b2zbYHg/s400/christmas_tree.png",
+ gingerbread:IRA+"AVvXsEjG1zopz29PQWsrAniVWe5smLb2sTOgIZxlhY_KLM6UAmoLtZ_6F1YZf6Q4FLRpWfFHN6FpqvZzsAKGFhYqS78PraBtdS8GTefllL1r3xGe40P6yPNcPda-CzEhIanTXa3XjS0rEZ54-Z8/s400/christmas_gingerbread.png",
+ angel:IRA+"AVvXsEguJTntOhSjD6HNriuUygiPvRBMPlogMwO7h70YEw2SJA98Kn9seDNEH_bsgFoq4YXGU0tILJlWpD4IzWa10dTxDzj_WFdFxjRsRAp1yKbgvBkVZk85NdHwxLLN9MmvYPt04qdSYMwsjNGW/s400/character_angel.png",
+ elf:IRA+"AVvXsEjlqD33KFzBW_mY_0exRsXbfrQs6cDTuauvhl5MQG6crn9hyphenhyphenyiOqpHS-aglJ_qNjndSJsoeA11IrUoSOK56qAyrp4beJNNLBMPkLo0QJBhqQQLeltdL9gZYLhInP9fRAHrd9gBSb2D53aRy/s350/christmas_elf.png",
+ tonttu:IRA+"AVvXsEhsDFEsx0C_ayXPdJfxBTQWMhBV4g06L-sIbgSBAmrIo_0MPR6nTFV2nOoQAm6lNvwkIU9OhLiPVQll5K5HazFXOe0C3jrT6aN5v-RR-3KwDyyIs0FEfJ9d7pwYJa3TJGraiKS9pLfhVkHK/s400/ofuro_sauna_tonttu_character.png",
+};
+const XMAS=[
+ {name:"サンタさん",subj:"サンタさん",emoji:"🎅",img:XIMG.santa,
+  p1:"お腹{なか}が大{おお}きいです。",p2:"服{ふく}が赤{あか}くて、お腹{なか}が大{おお}きいです。"},
+ {name:"トナカイ",subj:"トナカイ",emoji:"🦌",img:XIMG.reindeer,
+  p1:"鼻{はな}が赤{あか}いです。",p2:"足{あし}が長{なが}くて、鼻{はな}が赤{あか}いです。"},
+ {name:"雪{ゆき}だるま",subj:"雪{ゆき}だるま",emoji:"⛄",img:XIMG.snowman,
+  p1:"目{め}が黒{くろ}いです。",p2:"白{しろ}くて、冷{つめ}たいです。"},
+ {name:"クリスマスツリー",subj:"ツリー",emoji:"🎄",img:XIMG.tree,
+  p1:"背{せ}が高{たか}いです。",p2:"緑{みどり}で、背{せ}が高{たか}いです。"},
+ {name:"ジンジャーブレッド",subj:"ジンジャーブレッド",emoji:"🍪",img:XIMG.gingerbread,
+  p1:"目{め}が小{ちい}さいです。",p2:"小{ちい}さくて、甘{あま}いです。"},
+ {name:"天使{てんし}",subj:"天使{てんし}",emoji:"👼",img:XIMG.angel,
+  p1:"羽{はね}が白{しろ}いです。",p2:"羽{はね}が白{しろ}くて、服{ふく}も白{しろ}いです。"},
+ {name:"エルフ",subj:"エルフ",emoji:"🧝",img:XIMG.elf,
+  p1:"耳{みみ}が長{なが}いです。",p2:"耳{みみ}が長{なが}くて、背{せ}が低{ひく}いです。"},
+ {name:"トントゥ",subj:"トントゥ",emoji:"🧙",img:XIMG.tonttu,
+  p1:"背{せ}が低{ひく}いです。",p2:"背{せ}が低{ひく}くて、ひげが長{なが}いです。"},
+];
+const xFull=(c,p)=>c.subj+"は"+p;
+const KANA_BTN=()=>`<button class="tgl" id="kana" aria-pressed="${store.get("kana",true)!==false}">假名<i></i></button>`;
+function bindKana(){const k=$("#kana");if(k)k.onclick=()=>{const on=store.get("kana",true)===false;store.set("kana",on);document.body.classList.toggle("nokana",!on);k.setAttribute("aria-pressed",on)}}
+function xLine(n,html,say){return `<div class="xs"><span class="n">${n}</span><span class="t" lang="ja">${html}</span><button class="vspk sm" data-say="${esc(say)}" aria-label="念出這句">${ICON_SPK}</button></div>`}
+function bindSay(){$$("#view [data-say]").forEach(b=>b.onclick=e=>{e.stopPropagation();speak(b.dataset.say)})}
+
+// 文法說明（用到 ruby，所以等工具都定義好才產生）
+SLIDES.l16b=()=>{const R=s=>ruby(s,true);return [
+`<div class="box"><div class="st" lang="ja">〜は〜が〜です</div><div class="sub">說某個人或東西的「某個部分」怎麼樣</div>
+<div class="row" lang="ja"><div class="blk"><div class="b tm">サンタさんは</div><span class="lab">說誰</span></div><div class="blk"><div class="b pl">${R("お腹{なか}が")}</div><span class="lab">哪個部分</span></div><div class="blk"><div class="b ac">${R("大{おお}きいです")}</div><span class="lab">怎麼樣</span></div></div>
+<div class="sub" style="margin:12px 0 0">中文的順序也一樣：聖誕老人｜肚子｜很大</div>
+<div class="ex"><span lang="ja">${R("トナカイは鼻{はな}が赤{あか}いです。")}</span><small>馴鹿的鼻子是紅的</small></div></div>`,
+`<div class="box"><div class="st">中文說法不一樣的</div><div class="sub">這幾個要整組記</div>
+<table class="sumt"><tr><td lang="ja">${R("背{せ}が高{たか}い")}</td><td>個子高</td></tr><tr><td lang="ja">${R("背{せ}が低{ひく}い")}</td><td>個子矮</td></tr><tr><td lang="ja">${R("頭{あたま}がいい")}</td><td>聰明</td></tr></table>
+<div class="ex"><span lang="ja">${R("ツリーは背{せ}が高{たか}いです。")}</span><small>樹、大樓這種往上長的東西也可以用「背が高い」</small></div></div>`,
+`<div class="box"><div class="st">兩句連在一起：くて／で</div><div class="sub">前面的形容詞或名詞要變形</div>
+<table class="sumt"><tr><th>い形容詞</th><td lang="ja">${R("大{おお}きい")} → ${R("大{おお}きくて")}<br>いい → <b>よくて</b>（特別）</td></tr><tr><th>な形容詞</th><td lang="ja">きれい → きれいで</td></tr><tr><th>名詞</th><td lang="ja">${R("緑{みどり}")} → ${R("緑{みどり}で")}</td></tr></table>
+<div class="ex"><span lang="ja">${R("トナカイは足{あし}が長{なが}くて、鼻{はな}が赤{あか}いです。")}</span></div>
+<div class="ex"><span lang="ja">${R("ツリーは緑{みどり}で、背{せ}が高{たか}いです。")}</span></div></div>`,
+`<div class="box"><div class="st">一好一壞不能用くて／で</div><div class="sub">くて／で 連的兩句要同方向（都好或都不好）</div>
+<div class="pair"><div class="pr" lang="ja"><span class="ng">✕</span>${R("頭{あたま}がよくて、性格{せいかく}が悪{わる}いです。")}</div><div class="pr" lang="ja"><span class="ok">○</span>${R("頭{あたま}がいいですが、性格{せいかく}が悪{わる}いです。")}</div><small>一好一壞 → 用「が」（但是）連起來</small></div>
+<div class="pair"><div class="pr" lang="ja"><span class="ok">○</span>${R("頭{あたま}がよくて、やさしいです。")}</div><small>都是好的 → くて／で 可以</small></div></div>`,
+`<div class="box"><div class="st">整理</div>
+<table class="sumt">
+<tr><th>說某個部分</th><td lang="ja">〜は〜が〜です</td></tr>
+<tr><th>い形容詞</th><td lang="ja">〜くて、〜（いい → よくて）</td></tr>
+<tr><th>な形容詞・名詞</th><td lang="ja">〜で、〜</td></tr>
+<tr><th>一好一壞</th><td lang="ja">〜ですが、〜</td></tr>
+</table></div>`
+]};
+
+// 認識卡片：全部列出來，一起念
+function renderXMeet(){
+  $("#view").innerHTML=`<div class="vwrap"><div class="vctl"><span class="sp"></span>${KANA_BTN()}</div><div class="xlist">${XMAS.map(c=>`<div class="box xrow">
+    <div class="xpic">${imgTag(c.img,c.emoji)}</div>
+    <div><div class="xname" lang="ja">${ruby(c.name,true)}</div>${xLine("①",ruby(xFull(c,c.p1),true),plainJP(xFull(c,c.p1)))}${xLine("②",ruby(xFull(c,c.p2),true),plainJP(xFull(c,c.p2)))}</div></div>`).join("")}</div></div>`;
+  bindKana();bindSay();
+}
+
+// 猜猜看：先給①，再給②，最後看答案
+const XQ={list:[],i:0,step:1,ans:false};
+function xqBuild(){XQ.list=shuffle(XMAS);XQ.i=0;XQ.step=1;XQ.ans=false}
+function renderXQuiz(){
+  if(!XQ.list.length)xqBuild();
+  const c=XQ.list[XQ.i],blank=`<span class="bl"></span>は`;
+  const lines=xLine("①",blank+ruby(c.p1,true),plainJP(c.p1))
+    +(XQ.step>1?xLine("②",blank+ruby(c.p2,true),plainJP(c.p2)):"");
+  $("#view").innerHTML=`<div class="vwrap"><div class="vctl"><span class="vprog" style="margin:0">${XQ.i+1} / ${XQ.list.length}</span><span class="sp"></span>${KANA_BTN()}</div>
+    <div class="box xq fluff" style="margin-top:10px">${lines}
+      ${XQ.ans?`<div class="xans"><div class="xbig">${imgTag(c.img,c.emoji)}</div><div class="xname" lang="ja">${ruby(c.name,true)}</div></div>`:""}</div>
+    <div class="btns"><button class="btn" id="xmore"${XQ.step>1||XQ.ans?" disabled":""}>再一個提示</button><button class="btn main" id="xans">${XQ.ans?"收起答案":"看答案"}</button></div>
+    <div class="vnav"><button class="btn" id="xprev">上一題</button><button class="btn" id="xshuf">${ICON_SHUF}洗牌</button><button class="btn main" id="xnext">下一題</button></div></div>`;
+  bindKana();bindSay();
+  $("#xmore").onclick=()=>{XQ.step=2;renderXQuiz()};
+  $("#xans").onclick=()=>{XQ.ans=!XQ.ans;if(XQ.ans)XQ.step=2;renderXQuiz()};
+  const mv=d=>{XQ.i=(XQ.i+d+XQ.list.length)%XQ.list.length;XQ.step=1;XQ.ans=false;renderXQuiz()};
+  $("#xprev").onclick=()=>mv(-1);$("#xnext").onclick=()=>mv(1);
+  $("#xshuf").onclick=()=>{xqBuild();renderXQuiz()};
+}
+
+// 抽卡：抽到的人用日文描述，其他人猜
+let XD=-1;
+function renderXDraw(){
+  let k;do{k=Math.floor(Math.random()*XMAS.length)}while(XMAS.length>1&&k===XD);XD=k;
+  const c=XMAS[k];
+  $("#view").innerHTML=`<div class="vwrap"><div class="box xdraw fluff"><div class="xbig">${imgTag(c.img,c.emoji)}</div><div class="xname" lang="ja">${ruby(c.name,true)}</div></div>
+    <div class="btns"><button class="btn main" id="xagain">再抽一張</button></div>
+    <div class="box" style="margin-top:12px"><div class="st" style="font-size:17px">用日文描述給大家猜</div><ol class="xtips">
+      <li><span lang="ja">〜は〜が〜です。</span>（說一句）</li>
+      <li><span lang="ja">〜くて／〜で、〜です。</span>（連兩句）</li>
+      <li><span lang="ja">〜ですが、〜です。</span>（挑戰：一好一壞）</li></ol>
+      <div class="small" style="margin-top:6px">不要說出名字喔</div></div></div>`;
+  $("#xagain").onclick=renderXDraw;
+}
 
 /* ===== 模擬面試（林妹） ===== */
 const IV_CATS=["開場","讀書計畫","生活自理","了解你這個人","結尾"];
