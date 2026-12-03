@@ -289,6 +289,26 @@ h1.lt{font-size:24px;font-weight:700;text-align:center;margin:0 0 12px}
 .xans .xname{font-size:26px}
 .xtips{font-size:15px;line-height:1.8;padding-left:1.3em;margin-top:6px}
 .xdraw{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 14px}
+/* ===== 補充資料 ===== */
+.sbar{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-bottom:10px}
+.sbar .pill{padding:6px 12px;font-size:14px}
+.scol{column-count:2;column-gap:10px}
+@media(min-width:720px){.scol{column-count:3}}
+.scard{break-inside:avoid;margin:0 0 10px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.scard .simg{display:block;width:100%;padding:0;border:0;background:var(--soft);cursor:zoom-in}
+.scard .simg img{display:block;width:100%;height:auto}
+.scard .simg.load{min-height:120px}
+.scap{display:block;padding:9px 11px 11px;color:inherit;text-decoration:none}
+.stag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:7px;background:var(--soft);color:var(--sub)}
+.stt{font-size:15px;line-height:1.45;margin-top:6px}
+.sdom{font-size:12px;color:var(--sub);margin-top:3px}
+.lbox{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:14px}
+.lbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.lbox button{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:22px;line-height:1;cursor:pointer}
+/* 〜は〜が〜です 三格：手機也排成一行、三格一樣高 */
+.row.r3{flex-wrap:nowrap;align-items:stretch;gap:6px}
+.row.r3 .blk{flex:1 1 auto;min-width:0}
+.row.r3 .b{flex:1;display:flex;align-items:flex-end;justify-content:center;white-space:nowrap;padding:13px 8px 6px;font-size:clamp(15px,4.4vw,19px)}
 </style>
 </head>
 <body data-theme="blue">
@@ -385,7 +405,7 @@ h1.lt{font-size:24px;font-weight:700;text-align:center;margin:0 0 12px}
 
 <script>
 /* ===== 設定 ===== */
-const VERSION = "v3.8.4";
+const VERSION = "v3.9.0";
 // Apps Script 網頁應用程式的網址（/exec 結尾）
 const API = "https://script.google.com/macros/s/AKfycbwESuZ5Hv3EYKhub4Rmzfzn2Yyhv4lfEOa8trqYYDUDz1MV4ah3ET6n-WFMrmVw5N59nQ/exec";
 
@@ -551,7 +571,7 @@ async function loadMe(){
 }
 function handleMe(j){
   if(j.ok&&j.session){TOKEN=j.session;store.set("token",TOKEN)}
-  if(j.ok){ME={user:j.user,cards:j.cards,chars:j.chars,vocab:j.vocab,note:j.note||"",prog:j.prog||"",offline:false};store.set("me",{user:j.user,cards:j.cards,chars:j.chars,vocab:j.vocab});
+  if(j.ok){ME={user:j.user,cards:j.cards,chars:j.chars,vocab:j.vocab,supp:j.supp||[],note:j.note||"",prog:j.prog||"",offline:false};store.set("me",{user:j.user,cards:j.cards,chars:j.chars,vocab:j.vocab,supp:j.supp||[]});
     if(!j.user.displayName){openProfile(true);return}
     enterApp();return}
   if(j.reason==="not_registered"||j.reason==="pending"){showNotReg(j.email,j.reason==="pending");return}
@@ -611,12 +631,13 @@ function buildDrawer(){
   const ls=visibleLessons();
   let h="";
   if(ls.length){h+=`<div class="grp-t">上課用</div>`+ls.map(l=>`<button class="nav-i${VIEW.type==="lesson"&&VIEW.id===l.id?" on":""}" data-v="lesson" data-id="${l.id}">${esc(l.label)}・${esc(l.title)}</button>`).join("")}
+  if(hasSupp())h+=`<button class="nav-i${VIEW.type==="supp"?" on":""}" data-v="supp">補充資料</button>`;
   h+=`<div class="grp-t">背單字用</div>
    <button class="nav-i${VIEW.type==="vocab"?" on":""}" data-v="vocab">單字卡</button>
    <button class="nav-i" disabled>每日挑戰<span class="soon">未來更新</span></button>
    <button class="nav-i" disabled>單字魔人<span class="soon">未來更新</span></button>`;
   $("#navList").innerHTML=h;
-  $$("#navList .nav-i[data-v]").forEach(b=>b.onclick=()=>{VIEW=b.dataset.v==="lesson"?{type:"lesson",id:b.dataset.id}:{type:"vocab"};store.set("view",VIEW);closeDrawer();renderView()});
+  $$("#navList .nav-i[data-v]").forEach(b=>b.onclick=()=>{VIEW=b.dataset.v==="lesson"?{type:"lesson",id:b.dataset.id}:{type:b.dataset.v};store.set("view",VIEW);closeDrawer();renderView()});
 }
 function openDrawer(){buildDrawer();$("#drawer").classList.add("open");$("#dim").classList.remove("hide")}
 function closeDrawer(){$("#drawer").classList.remove("open");$("#dim").classList.add("hide")}
@@ -627,11 +648,13 @@ function enterApp(){
   const saved=store.get("view",null),ls=visibleLessons();
   if(saved&&saved.type==="lesson"&&ls.find(l=>l.id===saved.id))VIEW=saved;
   else if(saved&&saved.type==="vocab")VIEW=saved;
+  else if(saved&&saved.type==="supp"&&hasSupp())VIEW=saved;
   else VIEW=ls.length?{type:"lesson",id:ls[0].id}:{type:"vocab"};
   renderView();
 }
 function renderView(){
   if(VIEW.type==="lesson"){const l=LESSONS.find(x=>x.id===VIEW.id);openLesson(l)}
+  else if(VIEW.type==="supp")openSupp();
   else openVocab();
 }
 
@@ -1027,7 +1050,7 @@ function bindSay(){$$("#view [data-say]").forEach(b=>b.onclick=e=>{e.stopPropaga
 // 文法說明（用到 ruby，所以等工具都定義好才產生）
 SLIDES.l16b=()=>{const R=s=>ruby(s,true);return [
 `<div class="box"><div class="st" lang="ja">〜は〜が〜です</div><div class="sub">說某個人或東西的「某個部分」怎麼樣</div>
-<div class="row" lang="ja"><div class="blk"><div class="b tm">サンタさんは</div><span class="lab">說誰</span></div><div class="blk"><div class="b pl">${R("お腹{なか}が")}</div><span class="lab">哪個部分</span></div><div class="blk"><div class="b ac">${R("大{おお}きいです")}</div><span class="lab">怎麼樣</span></div></div>
+<div class="row r3" lang="ja"><div class="blk"><div class="b tm">サンタさんは</div><span class="lab">說誰</span></div><div class="blk"><div class="b pl">${R("お腹{なか}が")}</div><span class="lab">哪個部分</span></div><div class="blk"><div class="b ac">${R("大{おお}きいです")}</div><span class="lab">怎麼樣</span></div></div>
 <div class="sub" style="margin:12px 0 0">中文的順序也一樣：聖誕老人｜肚子｜很大</div>
 <div class="ex"><span lang="ja">${R("トナカイは鼻{はな}が赤{あか}いです。")}</span><small>馴鹿的鼻子是紅的</small></div></div>`,
 `<div class="box"><div class="st">中文說法不一樣的</div><div class="sub">這幾個要整組記</div>
@@ -1091,6 +1114,41 @@ function renderXDraw(){
       <li><span lang="ja">〜ですが、〜です。</span>（挑戰：一好一壞）</li></ol>
       <div class="small" style="margin-top:6px">不要說出名字喔</div></div></div>`;
   $("#xagain").onclick=renderXDraw;
+}
+
+/* ===== 補充資料（「補充」分頁；點圖放大、點說明開連結） ===== */
+const hasSupp=()=>!!(ME&&(ME.user.teacher||(ME.supp&&ME.supp.length)));
+const suppImg={};
+function suppDomain(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return ""}}
+function openSupp(){
+  $("#topTitle").textContent="補充資料";document.title="補充資料｜日語教室";
+  const list=[...(ME.supp||[])];
+  if(!list.length){$("#main").innerHTML=`<div class="box empty">還沒有補充資料</div>`;return}
+  const asc=store.get("suppSort","desc")==="asc";
+  list.sort((a,b)=>asc?a.date.localeCompare(b.date):b.date.localeCompare(a.date));
+  $("#main").innerHTML=`<div class="sbar"><button class="pill${asc?"":" on"}" data-s="desc">新→舊</button><button class="pill${asc?" on":""}" data-s="asc">舊→新</button></div>
+   <div class="scol">${list.map((x,i)=>{const tag=[mdDate(x.date),x.les].filter(Boolean).join(" ");
+     const cap=`${tag?`<span class="stag">${esc(tag)}</span>`:""}<div class="stt">${esc(x.title)}</div>${x.url?`<div class="sdom">${esc(suppDomain(x.url))}</div>`:""}`;
+     return `<div class="scard">${x.img?`<button class="simg${x.img.startsWith("drive:")?" load":""}" data-i="${i}" aria-label="放大圖片"><img alt="" referrerpolicy="no-referrer"></button>`:""}
+       ${x.url?`<a class="scap" href="${esc(x.url)}" target="_blank" rel="noopener">${cap}</a>`:`<div class="scap">${cap}</div>`}</div>`}).join("")}</div>`;
+  $$("#main .sbar .pill").forEach(b=>b.onclick=()=>{store.set("suppSort",b.dataset.s);openSupp()});
+  $$("#main .simg").forEach(b=>{const x=list[+b.dataset.i],im=b.querySelector("img");
+    im.onerror=()=>b.remove();
+    suppSrc(x.img).then(src=>{if(src){im.src=src;b.classList.remove("load")}else b.remove()});
+    b.onclick=()=>{if(im.src)openLbox(im.src)}});
+}
+async function suppSrc(img){
+  if(!img.startsWith("drive:"))return img;
+  const id=img.slice(6);
+  if(suppImg[id])return suppImg[id];
+  try{const j=await api({action:"suppimg",token:TOKEN,id});if(j.ok){suppImg[id]=j.data;return j.data}}catch(e){}
+  return "";
+}
+function openLbox(src){
+  const d=document.createElement("div");d.className="lbox";
+  d.innerHTML=`<img alt=""><button aria-label="關閉">×</button>`;d.querySelector("img").src=src;
+  d.onclick=e=>{if(e.target.tagName!=="IMG")d.remove()};
+  document.body.appendChild(d);
 }
 
 /* ===== 模擬面試（林妹） ===== */
