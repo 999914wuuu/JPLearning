@@ -276,8 +276,9 @@ h1.lt{font-size:24px;font-weight:700;text-align:center;margin:0 0 12px}
 .xpic img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
 .xpic .emo{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 .xname{font-size:20px;font-weight:700;line-height:1.5;margin-bottom:2px}
-.xs{display:flex;align-items:center;gap:8px;font-size:17px;line-height:1.9;padding-top:.2em}
-.xs .n{flex:none;font-size:13px;font-weight:500;color:var(--sub)}
+.xs{display:flex;align-items:baseline;gap:8px;font-size:17px;line-height:1.9;padding-top:.2em}
+.xs .vspk{align-self:center}
+.xs .n{flex:none;font-size:15px;font-weight:500;color:var(--sub)}
 .xs .t{flex:1;min-width:0}
 .xq{min-height:220px;display:flex;flex-direction:column;justify-content:center;gap:12px}
 .xq .xs{font-size:clamp(19px,5.4vw,23px)}
@@ -384,7 +385,7 @@ h1.lt{font-size:24px;font-weight:700;text-align:center;margin:0 0 12px}
 
 <script>
 /* ===== 設定 ===== */
-const VERSION = "v3.8.2";
+const VERSION = "v3.8.4";
 // Apps Script 網頁應用程式的網址（/exec 結尾）
 const API = "https://script.google.com/macros/s/AKfycbwESuZ5Hv3EYKhub4Rmzfzn2Yyhv4lfEOa8trqYYDUDz1MV4ah3ET6n-WFMrmVw5N59nQ/exec";
 
@@ -1007,15 +1008,15 @@ const XMAS=[
  {name:"雪{ゆき}だるま",subj:"雪{ゆき}だるま",emoji:"⛄",img:XIMG.snowman,
   p1:"目{め}が黒{くろ}いです。",p2:"白{しろ}くて、冷{つめ}たいです。"},
  {name:"クリスマスツリー",subj:"ツリー",emoji:"🎄",img:XIMG.tree,
-  p1:"背{せ}が高{たか}いです。",p2:"緑{みどり}で、背{せ}が高{たか}いです。"},
+  p1:"背{せ}が高{たか}いです。",p2:"緑{みどり}で、きれいです。"},
  {name:"ジンジャーブレッド",subj:"ジンジャーブレッド",emoji:"🍪",img:XIMG.gingerbread,
   p1:"目{め}が小{ちい}さいです。",p2:"小{ちい}さくて、甘{あま}いです。"},
  {name:"天使{てんし}",subj:"天使{てんし}",emoji:"👼",img:XIMG.angel,
   p1:"羽{はね}が白{しろ}いです。",p2:"羽{はね}が白{しろ}くて、服{ふく}も白{しろ}いです。"},
  {name:"エルフ",subj:"エルフ",emoji:"🧝",img:XIMG.elf,
-  p1:"耳{みみ}が長{なが}いです。",p2:"耳{みみ}が長{なが}くて、背{せ}が低{ひく}いです。"},
+  p1:"耳{みみ}が長{なが}いです。",p2:"服{ふく}が緑{みどり}で、耳{みみ}が長{なが}いです。"},
  {name:"トントゥ",subj:"トントゥ",emoji:"🧙",img:XIMG.tonttu,
-  p1:"背{せ}が低{ひく}いです。",p2:"背{せ}が低{ひく}くて、ひげが長{なが}いです。"},
+  p1:"ひげが白{しろ}いです。",p2:"ひげが白{しろ}くて、服{ふく}が赤{あか}いです。"},
 ];
 const xFull=(c,p)=>c.subj+"は"+p;
 const KANA_BTN=()=>`<button class="tgl" id="kana" aria-pressed="${store.get("kana",true)!==false}">假名<i></i></button>`;
@@ -1035,7 +1036,7 @@ SLIDES.l16b=()=>{const R=s=>ruby(s,true);return [
 `<div class="box"><div class="st">兩句連在一起：くて／で</div><div class="sub">前面的形容詞或名詞要變形</div>
 <table class="sumt"><tr><th>い形容詞</th><td lang="ja">${R("大{おお}きい")} → ${R("大{おお}きくて")}<br>いい → <b>よくて</b>（特別）</td></tr><tr><th>な形容詞</th><td lang="ja">きれい → きれいで</td></tr><tr><th>名詞</th><td lang="ja">${R("緑{みどり}")} → ${R("緑{みどり}で")}</td></tr></table>
 <div class="ex"><span lang="ja">${R("トナカイは足{あし}が長{なが}くて、鼻{はな}が赤{あか}いです。")}</span></div>
-<div class="ex"><span lang="ja">${R("ツリーは緑{みどり}で、背{せ}が高{たか}いです。")}</span></div></div>`,
+<div class="ex"><span lang="ja">${R("ツリーは緑{みどり}で、きれいです。")}</span></div></div>`,
 `<div class="box"><div class="st">一好一壞不能用くて／で</div><div class="sub">くて／で 連的兩句要同方向（都好或都不好）</div>
 <div class="pair"><div class="pr" lang="ja"><span class="ng">✕</span>${R("頭{あたま}がよくて、性格{せいかく}が悪{わる}いです。")}</div><div class="pr" lang="ja"><span class="ok">○</span>${R("頭{あたま}がいいですが、性格{せいかく}が悪{わる}いです。")}</div><small>一好一壞 → 用「が」（但是）連起來</small></div>
 <div class="pair"><div class="pr" lang="ja"><span class="ok">○</span>${R("頭{あたま}がよくて、やさしいです。")}</div><small>都是好的 → くて／で 可以</small></div></div>`,
