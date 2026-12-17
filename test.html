@@ -326,6 +326,8 @@ h1.lt{font-size:24px;font-weight:700;text-align:center;margin:0 0 12px}
 .modal{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--dim)}
 .modal .box{max-width:360px;display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:1.7;padding:18px}
 .modal h3{font-size:17px;color:var(--ink)}
+.mt.sv{background:none;border:1px dashed var(--line)}
+.mt.ng{background:#C0392B;color:#fff}
 .navn{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#C0392B;color:#fff;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
 </style>
 </head>
@@ -432,7 +434,7 @@ h1.lt{font-size:24px;font-weight:700;text-align:center;margin:0 0 12px}
 
 <script>
 /* ===== 設定 ===== */
-const VERSION = "v3.10.0";
+const VERSION = "v3.10.1";
 // Apps Script 網頁應用程式的網址（/exec 結尾）
 const API = "https://script.google.com/macros/s/AKfycbwESuZ5Hv3EYKhub4Rmzfzn2Yyhv4lfEOa8trqYYDUDz1MV4ah3ET6n-WFMrmVw5N59nQ/exec";
 
@@ -673,7 +675,7 @@ function closeDrawer(){$("#drawer").classList.remove("open");$("#dim").classList
 $("#menuBtn").onclick=openDrawer;$("#dim").onclick=closeDrawer;
 
 function enterApp(){
-  show("scrMain");setVer();loadProg();
+  show("scrMain");setVer();loadProg();initQ();
   const saved=store.get("view",null),ls=visibleLessons();
   if(saved&&saved.type==="lesson"&&ls.find(l=>l.id===saved.id))VIEW=saved;
   else if(saved&&saved.type==="vocab")VIEW=saved;
@@ -1163,33 +1165,79 @@ function makeFuri(w,y){
   let k=1;return runs.map(r=>KANJI.test(r)?`${r}{${m[k++]}}`:r).join("");
 }
 function needsFill(v){return !v[8]||(KANJI.test(v[1])&&v[2].indexOf("{")<0&&!v[10])||(!!v[5]&&(v[5].indexOf("《")<0||!v[6]))}
-const myWords=()=>ME.vocab.filter(v=>v[7]===CUSTOM).sort((a,b)=>(b[11]||0)-(a[11]||0));
+const myWords=()=>ME.vocab.filter(v=>v[7]===CUSTOM).sort((a,b)=>(b._t||0)-(a._t||0)||(b[11]||0)-(a[11]||0));
+/* 存檔排隊（v3.10.1）：按儲存後畫面馬上更新，背景一個一個送；送不出去的留在手機，之後自動再試 */
+let SRV=null,WQ=[],WQbusy=null,WQfail=[],FORM_OPEN=false;
+const wqKey=()=>"wq_"+((ME&&ME.user.email)||"");
+function initQ(){SRV=ME.vocab.filter(v=>!v._p);WQ=store.get(wqKey(),[]);rebuildVocab();if(WQ.length)flushQ()}
+function saveQ(){store.set(wqKey(),WQ)}
+function rebuildVocab(){
+  const vs=SRV.map(v=>v.slice());
+  WQ.forEach(op=>{
+    if(op.type==="del"){const i=vs.findIndex(v=>v[7]===CUSTOM&&v[11]===op.row);if(i>=0)vs.splice(i,1);return}
+    const nv=[0,op.word,op.furi||op.word,"",op.zh,op.ex,"",CUSTOM,"",op.date,op.nen,op.row||null];
+    if(op.row){const i=vs.findIndex(v=>v[7]===CUSTOM&&v[11]===op.row);if(i>=0){const o=vs[i];nv[3]=o[3];nv[8]=o[8];nv[6]=o[5]===op.ex?o[6]:"";vs[i]=nv}}
+    else vs.push(nv);
+    nv._p=op.id;nv._t=op.t;
+  });
+  ME.vocab=vs;
+}
 function applyMe(j){
-  ME.user=j.user;ME.vocab=j.vocab;ME.pending=j.pending||[];
+  ME.user=j.user;SRV=j.vocab;ME.pending=j.pending||[];
   store.set("me",{user:j.user,cards:ME.cards,chars:ME.chars,vocab:j.vocab,supp:ME.supp,pending:ME.pending});
   if(j.session){TOKEN=j.session;store.set("token",TOKEN)}
 }
+function queue(op){op.id=Date.now()+"_"+Math.random().toString(36).slice(2,6);op.t=Date.now();WQ.push(op);saveQ();rebuildVocab();flushQ()}
+function flushQ(){
+  if(WQbusy)return WQbusy;
+  WQbusy=(async()=>{
+    while(WQ.length&&tokenOk()&&!ME.offline){
+      const op=WQ[0];let j;
+      try{j=await api(op.type==="del"?{action:"delword",token:TOKEN,row:op.row,word:op.orig}
+        :{action:"word",token:TOKEN,word:op.word,furi:op.furi,nen:op.nen,zh:op.zh,ex:op.ex,row:op.row,orig:op.orig})}
+      catch(e){break}                                   // 網路不通：留著之後再試
+      WQ.shift();
+      if(j&&j.ok){applyMe(j);if(op.type==="del")WQ.forEach(o=>{if(o.row>op.row)o.row--})}   // 刪掉一列後，後面的列號往上移
+      else WQfail.push(`「${op.word||op.orig}」沒存到：${(j&&j.error)||"請再試一次"}`);
+      saveQ();rebuildVocab();
+    }
+    WQbusy=null;rebuildVocab();
+    if(VIEW&&VIEW.type==="mine"&&!FORM_OPEN)openMine();
+  })();
+  return WQbusy;
+}
+setInterval(()=>{if(WQ.length&&ME&&!WQbusy)flushQ()},30000);
+window.addEventListener("online",()=>{if(WQ.length&&ME)flushQ()});
 function openMine(){
+  FORM_OPEN=false;
   $("#topTitle").textContent="我的單字";document.title="我的單字｜日語教室";
   const ws=myWords(),u=ME.user;
   const asked=u.askedAt?`已通知老師 ${mdDate(u.askedAt.slice(0,10))}`:"";
+  const tag=v=>v._p?(WQbusy?`<span class="mt sv">儲存中</span>`:`<span class="mt ng">還沒存</span>`):needsFill(v)?`<span class="mt">待補</span>`:"";
+  const notes=WQfail.map(t=>`<div class="small" style="text-align:center;color:#C0392B">${esc(t)}</div>`).join("")
+    +(WQ.length&&!WQbusy?`<div class="small" style="text-align:center">有 ${WQ.length} 個還沒存到，連上網路後會自動再試</div>`:"");
+  WQfail=[];
   $("#main").innerHTML=`<div class="mwrap">
     <button class="btn main" id="mAdd">＋ 新增單字</button>
-    ${ws.length?`<div class="box mlist">${ws.map((v,i)=>`<button class="mrow" data-i="${i}"><span><span class="mw" lang="ja">${ruby(v[2]||v[1],true)}</span><br><span class="mz">${esc(v[4])}</span></span>${needsFill(v)?`<span class="mt">待補</span>`:""}</button>`).join("")}</div>`
+    ${notes}
+    ${ws.length?`<div class="box mlist">${ws.map((v,i)=>`<button class="mrow" data-i="${i}"><span><span class="mw" lang="ja">${ruby(v[2]||v[1],true)}</span><br><span class="mz">${esc(v[4])}</span></span>${tag(v)}</button>`).join("")}</div>`
       :`<div class="box empty">還沒有自己加的單字，按上面的「新增單字」開始吧</div>`}
     <div class="mask"><button class="btn" id="mAsk">請老師補資料</button><button class="ibtn" id="mInfo" aria-label="說明">i</button></div>
     <div class="small" id="mMsg" style="text-align:center">${esc(asked)}</div>
     ${ws.length?`<div class="small" style="text-align:center">要背這些字：到「單字卡」選單字組「${CUSTOM}」</div>`:""}
   </div>`;
   $("#mAdd").onclick=()=>openWordForm(null);
-  $$(".mrow").forEach(b=>b.onclick=()=>openWordForm(ws[+b.dataset.i]));
+  $$(".mrow").forEach(b=>b.onclick=()=>{const v=ws[+b.dataset.i];if(v._p){$("#mMsg").textContent="這個字還在儲存，等一下再改";return}openWordForm(v)});
   $("#mInfo").onclick=()=>$("#askInfo").classList.remove("hide");
   $("#mAsk").onclick=async()=>{
     const msg=$("#mMsg");
-    if(!myWords().some(needsFill)){msg.textContent="目前沒有要補的單字";return}
+    if(!myWords().some(v=>v._p||needsFill(v))){msg.textContent="目前沒有要補的單字";return}
     if(!tokenOk()){msg.textContent="登入過期了，請重新整理";return}
     $("#mAsk").disabled=true;msg.textContent="送出中…";
-    try{const j=await api({action:"askfill",token:TOKEN});
+    try{
+      if(WQ.length)await flushQ();                       // 先把還在排隊的字存好
+      if(WQ.length){msg.textContent="還有單字沒存到，連上網路後再按一次";return}
+      const j=await api({action:"askfill",token:TOKEN});
       if(j.ok){ME.user.askedAt=j.at;store.set("me",{...store.get("me",{}),user:ME.user});msg.textContent=`已通知老師 ${mdDate(j.at.slice(0,10))}`}
       else msg.textContent=j.error||"送出失敗，請再試一次"}
     catch(e){msg.textContent="送出失敗（"+errText(e)+"）"}
@@ -1199,6 +1247,7 @@ function openMine(){
 $("#askInfoOk").onclick=()=>$("#askInfo").classList.add("hide");
 $("#askInfo").onclick=e=>{if(e.target.id==="askInfo")$("#askInfo").classList.add("hide")};
 function openWordForm(v){
+  FORM_OPEN=true;
   $("#topTitle").textContent=v?"修改單字":"新增單字";
   const yomi=v?(v[2].indexOf("{")>=0?reading(v[2]):(v[10]||"")):"";
   const ex=v?String(v[5]).replace(/[《》]/g,"").replace(/([0-9０-９]*[㐀-鿿々〆ヶ]+)\{[^}]*\}/g,"$1"):"";
@@ -1215,28 +1264,22 @@ function openWordForm(v){
   window.scrollTo(0,0);
   const msg=t=>$("#fMsg").textContent=t;
   $("#fCancel").onclick=openMine;
-  $("#fSave").onclick=async()=>{
+  $("#fSave").onclick=()=>{
     const w=$("#fW").value.trim(),y=$("#fY").value.trim(),z=$("#fZ").value.trim();let e=$("#fE").value.trim();
     if(!w||!z){msg("請填単語和中文");return}
     if(/[{}《》]/.test(w)){msg("単語裡不能有 { } 《 》");return}
-    if(!tokenOk()){msg("登入過期了，請重新整理");return}
+    if(myWords().some(x=>x[1]===w&&x!==v)){msg("這個字已經加過了");return}
     let furi=makeFuri(w,y),nen="";
     if(furi===null){furi=w;nen=toHira(y)}            // 讀音對不起來：先存在「念法」，老師再補
     if(e&&e.indexOf("《")<0&&e.indexOf(w)>=0)e=e.replace(w,"《"+w+"》");   // 例句裡找得到這個字就挖空
-    const body={action:"word",token:TOKEN,word:w,furi,nen,zh:z,ex:e};
-    if(v){body.row=v[11];body.orig=v[1]}
-    $("#fSave").disabled=true;msg("儲存中…");
-    try{const j=await api(body);
-      if(j.ok){applyMe(j);openMine()}else{msg(j.error||"儲存失敗，請再試一次");$("#fSave").disabled=false}}
-    catch(err){msg("儲存失敗（"+errText(err)+"）");$("#fSave").disabled=false}
+    const d=new Date(),date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    queue({type:"word",word:w,furi,nen,zh:z,ex:e,row:v?v[11]:null,orig:v?v[1]:null,date:v?v[9]:date});
+    openMine();
   };
-  if(v)$("#fDel").onclick=async()=>{
+  if(v)$("#fDel").onclick=()=>{
     if(!confirm(`確定要刪除「${v[1]}」嗎？`))return;
-    if(!tokenOk()){msg("登入過期了，請重新整理");return}
-    $("#fDel").disabled=true;msg("刪除中…");
-    try{const j=await api({action:"delword",token:TOKEN,row:v[11],word:v[1]});
-      if(j.ok){applyMe(j);openMine()}else{msg(j.error||"刪除失敗，請再試一次");$("#fDel").disabled=false}}
-    catch(err){msg("刪除失敗（"+errText(err)+"）");$("#fDel").disabled=false}
+    queue({type:"del",row:v[11],orig:v[1]});
+    openMine();
   };
 }
 /* 老師：誰按了「請老師補資料」 */
