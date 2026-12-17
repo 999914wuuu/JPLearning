@@ -416,7 +416,7 @@ h1.lt{font-size:24px;font-weight:700;text-align:center;margin:0 0 12px}
 <div class="modal hide" id="askInfo" role="dialog" aria-label="說明">
   <div class="box">
     <h3>「請老師補資料」是什麼？</h3>
-    <div>讀音、例句可以不填。新增單字後按這個按鈕，老師就會幫你補上讀音、詞性、分類和例句的中文翻譯。可以填完一批最後再按這個按鈕。</div>
+    <div>讀音、例句可以不填。新增單字後按這個按鈕，老師就會幫你補上讀音、詞性、分類、例句和例句的中文翻譯。可以填完一批最後再按這個按鈕。</div>
     <button class="btn main" id="askInfoOk">知道了</button>
   </div>
 </div>
@@ -434,7 +434,7 @@ h1.lt{font-size:24px;font-weight:700;text-align:center;margin:0 0 12px}
 
 <script>
 /* ===== 設定 ===== */
-const VERSION = "v3.10.2";
+const VERSION = "v3.10.4";
 // Apps Script 網頁應用程式的網址（/exec 結尾）
 const API = "https://script.google.com/macros/s/AKfycbwESuZ5Hv3EYKhub4Rmzfzn2Yyhv4lfEOa8trqYYDUDz1MV4ah3ET6n-WFMrmVw5N59nQ/exec";
 
@@ -1164,7 +1164,7 @@ function makeFuri(w,y){
   const m=re.exec(y);if(!m)return null;
   let k=1;return runs.map(r=>KANJI.test(r)?`${r}{${m[k++]}}`:r).join("");
 }
-function needsFill(v){return !v[8]||(KANJI.test(v[1])&&v[2].indexOf("{")<0&&!v[10])||(!!v[5]&&(v[5].indexOf("《")<0||!v[6]))}
+function needsFill(v){return !v[8]||!v[5]||(KANJI.test(v[1])&&v[2].indexOf("{")<0&&!v[10])||v[5].indexOf("《")<0||!v[6]}
 const myWords=()=>ME.vocab.filter(v=>v[7]===CUSTOM).sort((a,b)=>(b._t||0)-(a._t||0)||(b[11]||0)-(a[11]||0));
 /* 存檔排隊（v3.10.1）：按儲存後畫面馬上更新，背景一個一個送；送不出去的留在手機，之後自動再試 */
 let SRV=null,WQ=[],WQbusy=null,WQfail=[],FORM_OPEN=false;
@@ -1175,8 +1175,8 @@ function rebuildVocab(){
   const vs=SRV.map(v=>v.slice());
   WQ.forEach(op=>{
     if(op.type==="del"){const i=vs.findIndex(v=>v[7]===CUSTOM&&v[11]===op.row);if(i>=0)vs.splice(i,1);return}
-    const nv=[0,op.word,op.furi||op.word,"",op.zh,op.ex,"",CUSTOM,"",op.date,op.nen,op.row||null];
-    if(op.row){const i=vs.findIndex(v=>v[7]===CUSTOM&&v[11]===op.row);if(i>=0){const o=vs[i];nv[3]=o[3];nv[8]=o[8];nv[6]=o[5]===op.ex?o[6]:"";vs[i]=nv}}
+    const nv=[0,op.word,op.furi||op.word,"",op.zh,op.ex,op.exz||"",CUSTOM,"",op.date,op.nen,op.row||null];
+    if(op.row){const i=vs.findIndex(v=>v[7]===CUSTOM&&v[11]===op.row);if(i>=0){const o=vs[i];nv[3]=o[3];nv[8]=o[8];vs[i]=nv}}
     else vs.push(nv);
     nv._p=op.id;nv._t=op.t;
   });
@@ -1194,7 +1194,7 @@ function flushQ(){
     while(WQ.length&&tokenOk()&&!ME.offline){
       const op=WQ[0];let j;
       try{j=await api(op.type==="del"?{action:"delword",token:TOKEN,row:op.row,word:op.orig}
-        :{action:"word",token:TOKEN,word:op.word,furi:op.furi,nen:op.nen,zh:op.zh,ex:op.ex,row:op.row,orig:op.orig})}
+        :{action:"word",token:TOKEN,word:op.word,furi:op.furi,nen:op.nen,zh:op.zh,ex:op.ex,exz:op.exz||"",row:op.row,orig:op.orig})}
       catch(e){break}                                   // 網路不通：留著之後再試
       WQ.shift();
       if(j&&j.ok){applyMe(j);if(op.type==="del")WQ.forEach(o=>{if(o.row>op.row)o.row--})}   // 刪掉一列後，後面的列號往上移
@@ -1256,6 +1256,7 @@ function openWordForm(v){
     <label><span>読み <span class="opt">選填</span></span><input id="fY" maxlength="60" lang="ja" value="${esc(yomi)}" placeholder="ひらがな" autocomplete="off"></label>
     <label><span>中文 <span class="req">*</span></span><input id="fZ" maxlength="100" value="${v?esc(v[4]):""}" autocomplete="off"></label>
     <label><span>例句 <span class="opt">選填</span></span><textarea class="ta" id="fE" rows="3" maxlength="300" lang="ja" placeholder="在書上看到的句子">${esc(ex)}</textarea></label>
+    <label><span>例句中文 <span class="opt">選填</span></span><textarea class="ta" id="fX" rows="2" maxlength="200" placeholder="自己的翻譯">${v?esc(v[6]):""}</textarea></label>
     <div class="small">沒填的部分老師會請AI幫你補</div>
     <div class="mbtns"><button class="btn" id="fCancel">${v?"取消":"回列表"}</button><button class="btn main" id="fSave">儲存</button></div>
     ${v?`<button class="textbtn" id="fDel" style="align-self:center">刪除這個字</button>`:""}
@@ -1265,20 +1266,22 @@ function openWordForm(v){
   const msg=t=>$("#fMsg").textContent=t;
   $("#fCancel").onclick=openMine;
   $("#fSave").onclick=()=>{
-    const w=$("#fW").value.trim(),y=$("#fY").value.trim(),z=$("#fZ").value.trim();let e=$("#fE").value.trim();
+    const w=$("#fW").value.trim(),y=$("#fY").value.trim(),z=$("#fZ").value.trim(),x=$("#fX").value.trim();let e=$("#fE").value.trim();
+    const keepEx=v&&e===ex;                              // 例句沒動：保留原本的假名和挖空
     if(!w||!z){msg("請填単語和中文");return}
     if(/[{}《》]/.test(w)){msg("単語裡不能有 { } 《 》");return}
     if(myWords().some(x=>x[1]===w&&x!==v)){msg("這個字已經加過了");return}
     let furi=makeFuri(w,y),nen="";
     if(furi===null){furi=w;nen=toHira(y)}            // 讀音對不起來：先存在「念法」，老師再補
-    if(e&&e.indexOf("《")<0&&e.indexOf(w)>=0)e=e.replace(w,"《"+w+"》");   // 例句裡找得到這個字就挖空
+    if(keepEx)e=v[5];
+    else if(e&&e.indexOf("《")<0&&e.indexOf(w)>=0)e=e.replace(w,"《"+w+"》");   // 例句裡找得到這個字就挖空
     const d=new Date(),date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-    queue({type:"word",word:w,furi,nen,zh:z,ex:e,row:v?v[11]:null,orig:v?v[1]:null,date:v?v[9]:date});
+    queue({type:"word",word:w,furi,nen,zh:z,ex:e,exz:x,row:v?v[11]:null,orig:v?v[1]:null,date:v?v[9]:date});
     if(v){openMine();return}
-    ["#fW","#fY","#fZ","#fE"].forEach(id=>$(id).value="");   // 新增：留在這頁繼續輸入
+    ["#fW","#fY","#fZ","#fE","#fX"].forEach(id=>$(id).value="");   // 新增：留在這頁繼續輸入
     msg(`已加入「${w}」，可以繼續輸入`);$("#fW").focus();
   };
-  ["#fW","#fY","#fZ","#fE"].forEach(id=>$(id).addEventListener("input",()=>{if(/^已加入/.test($("#fMsg").textContent))msg("")}));
+  ["#fW","#fY","#fZ","#fE","#fX"].forEach(id=>$(id).addEventListener("input",()=>{if(/^已加入/.test($("#fMsg").textContent))msg("")}));
   if(v)$("#fDel").onclick=()=>{
     if(!confirm(`確定要刪除「${v[1]}」嗎？`))return;
     queue({type:"del",row:v[11],orig:v[1]});
