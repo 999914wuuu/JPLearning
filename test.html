@@ -434,7 +434,7 @@ h1.lt{font-size:24px;font-weight:700;text-align:center;margin:0 0 12px}
 
 <script>
 /* ===== 設定 ===== */
-const VERSION = "v3.10.1";
+const VERSION = "v3.10.2";
 // Apps Script 網頁應用程式的網址（/exec 結尾）
 const API = "https://script.google.com/macros/s/AKfycbwESuZ5Hv3EYKhub4Rmzfzn2Yyhv4lfEOa8trqYYDUDz1MV4ah3ET6n-WFMrmVw5N59nQ/exec";
 
@@ -1257,7 +1257,7 @@ function openWordForm(v){
     <label><span>中文 <span class="req">*</span></span><input id="fZ" maxlength="100" value="${v?esc(v[4]):""}" autocomplete="off"></label>
     <label><span>例句 <span class="opt">選填</span></span><textarea class="ta" id="fE" rows="3" maxlength="300" lang="ja" placeholder="在書上看到的句子">${esc(ex)}</textarea></label>
     <div class="small">沒填的部分老師會請AI幫你補</div>
-    <div class="mbtns"><button class="btn" id="fCancel">取消</button><button class="btn main" id="fSave">儲存</button></div>
+    <div class="mbtns"><button class="btn" id="fCancel">${v?"取消":"回列表"}</button><button class="btn main" id="fSave">儲存</button></div>
     ${v?`<button class="textbtn" id="fDel" style="align-self:center">刪除這個字</button>`:""}
     <div class="small" id="fMsg" style="text-align:center"></div>
   </div></div>`;
@@ -1274,8 +1274,11 @@ function openWordForm(v){
     if(e&&e.indexOf("《")<0&&e.indexOf(w)>=0)e=e.replace(w,"《"+w+"》");   // 例句裡找得到這個字就挖空
     const d=new Date(),date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
     queue({type:"word",word:w,furi,nen,zh:z,ex:e,row:v?v[11]:null,orig:v?v[1]:null,date:v?v[9]:date});
-    openMine();
+    if(v){openMine();return}
+    ["#fW","#fY","#fZ","#fE"].forEach(id=>$(id).value="");   // 新增：留在這頁繼續輸入
+    msg(`已加入「${w}」，可以繼續輸入`);$("#fW").focus();
   };
+  ["#fW","#fY","#fZ","#fE"].forEach(id=>$(id).addEventListener("input",()=>{if(/^已加入/.test($("#fMsg").textContent))msg("")}));
   if(v)$("#fDel").onclick=()=>{
     if(!confirm(`確定要刪除「${v[1]}」嗎？`))return;
     queue({type:"del",row:v[11],orig:v[1]});
