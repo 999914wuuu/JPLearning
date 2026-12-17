@@ -81,6 +81,7 @@ body.nokana .vwrap rt{display:none}
 .nav-i{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;border-radius:12px;font-size:16px;background:none;border:0;text-align:left;color:var(--ink)}
 .nav-i.on{background:var(--main);color:var(--onmain);font-weight:500}
 .nav-i:disabled{color:var(--mid);cursor:default}
+a.nav-i{text-decoration:none}
 .soon{margin-left:auto;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--sub);white-space:nowrap}
 .dfoot{margin-top:auto;display:flex;align-items:center;gap:8px;border-top:1px solid var(--soft);padding-top:12px}
 .dfoot .ver{flex:1}
@@ -434,7 +435,7 @@ h1.lt{font-size:24px;font-weight:700;text-align:center;margin:0 0 12px}
 
 <script>
 /* ===== 設定 ===== */
-const VERSION = "v3.10.4";
+const VERSION = "v3.10.5";
 // Apps Script 網頁應用程式的網址（/exec 結尾）
 const API = "https://script.google.com/macros/s/AKfycbwESuZ5Hv3EYKhub4Rmzfzn2Yyhv4lfEOa8trqYYDUDz1MV4ah3ET6n-WFMrmVw5N59nQ/exec";
 
@@ -661,6 +662,7 @@ function buildDrawer(){
   let h="";
   if(ls.length){h+=`<div class="grp-t">上課用</div>`+ls.map(l=>`<button class="nav-i${VIEW.type==="lesson"&&VIEW.id===l.id?" on":""}" data-v="lesson" data-id="${l.id}">${esc(l.label)}・${esc(l.title)}</button>`).join("")}
   if(hasSupp())h+=`<button class="nav-i${VIEW.type==="supp"?" on":""}" data-v="supp">補充資料</button>`;
+  h+=`<a class="nav-i" href="materials/kiso.html">日本語の基本</a>`;
   h+=`<div class="grp-t">背單字用</div>
    <button class="nav-i${VIEW.type==="vocab"?" on":""}" data-v="vocab">單字卡</button>
    ${u.custom?`<button class="nav-i${VIEW.type==="mine"?" on":""}" data-v="mine">我的單字</button>`:""}
