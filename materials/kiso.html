@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日本語の基本</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231FB860'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E%E5%9F%BA%3C/text%3E%3C/svg%3E"><link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231FB860'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E%E5%9F%BA%3C/text%3E%3C/svg%3E">
+<style>
+:root,[data-theme=blue]{--bg:#F4F9FE;--card:#FFFFFF;--line:#B5D4F4;--soft:#E6F1FB;--mid:#378ADD;--main:#185FA5;--ink:#0C447C;--sub:#185FA5;--onmain:#FFFFFF}
+[data-theme=cream]{--bg:#FFF7E0;--card:#FFFFFF;--line:#EBD49A;--soft:#FFF1CC;--mid:#B07D1A;--main:#9A6B12;--ink:#5B4316;--sub:#7A5612;--onmain:#FFFFFF}
+[data-theme=green]{--bg:#F2FAF5;--card:#FFFFFF;--line:#BFE3CF;--soft:#E3F4EA;--mid:#3E9A70;--main:#2F7D5B;--ink:#1F5A40;--sub:#2F7D5B;--onmain:#FFFFFF}
+[data-theme=light]{--bg:#FAFAFA;--card:#FFFFFF;--line:#DDDDDD;--soft:#F0F0F0;--mid:#666666;--main:#333333;--ink:#222222;--sub:#555555;--onmain:#FFFFFF}
+[data-theme=dark]{--bg:#1E2024;--card:#2A2D33;--line:#3A3E46;--soft:#33373F;--mid:#9AA3AE;--main:#9DB8D9;--ink:#EEEEEE;--sub:#B8C2CE;--onmain:#1E2024}
+body{--g:var(--main);--g2:var(--soft);--gray:var(--soft);--dark:var(--ink)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans CJK JP","Noto Sans JP","Hiragino Sans",sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;-webkit-text-size-adjust:100%}
+rt{font-size:.5em;line-height:.6;ruby-align:center}
+body.nokana rt{visibility:hidden}
+.wrap{max-width:980px;margin:0 auto;padding:12px 16px 40px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.back{font-size:26px;line-height:1;color:var(--main);text-decoration:none;padding:0 6px 4px 0}
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:999px;padding:3px;margin-right:auto}
+.tabs button{border:0;background:none;font:inherit;font-size:14px;padding:5px 14px;border-radius:999px;cursor:pointer;color:var(--sub)}
+.tabs button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.sw{display:inline-flex;align-items:center;gap:6px;border:0;background:none;font:inherit;font-size:14px;cursor:pointer}
+.sw .tr{position:relative;width:34px;height:20px;border-radius:999px;background:var(--line);flex:none}
+.sw .tr::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-pressed="true"] .tr{background:var(--g)} .sw[aria-pressed="true"] .tr::after{left:16px}
+h1{font-size:22px;margin:14px 0 4px}
+h2{font-size:18px;margin:26px 0 10px;padding-left:10px;border-left:5px solid var(--g);line-height:1.6}
+.pane{display:none}.pane.on{display:block}
+/* chart */
+.chart-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.chart{position:relative;display:inline-block;min-width:100%;padding:8px 0 14px}
+.ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+.ln path{fill:none;stroke:var(--mid);stroke-width:2}
+.br{display:flex;align-items:center;gap:28px;position:relative;z-index:1}
+.kids{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.nd{text-align:center;flex:none}
+.nd.t{font-weight:700;font-size:17px;background:var(--bg);padding:2px 4px}
+.nd.l{font-size:14px;background:var(--bg);padding:2px 6px;line-height:1.75;white-space:nowrap}
+.nd.b{background:var(--main);color:var(--onmain);font-weight:700;border-radius:12px;padding:.55em 10px .35em;font-size:16px;min-width:96px;line-height:1.5}
+.grp{display:flex;flex-direction:column;gap:9px;padding:10px;border-radius:10px}
+.gray{background:var(--gray)}
+.dash{border:2.5px dashed var(--line);padding:8px 8px 0}
+.in{border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:9px}
+.lf{display:flex;align-items:center;gap:12px}
+.lf .nd.b{width:124px}
+.lf .ex{font-size:15px;white-space:nowrap}
+.rw{flex-direction:row;align-items:center;gap:12px} .lv{display:flex;flex-direction:column;gap:9px}
+.gl{font-size:15px;font-weight:700;color:var(--sub);border:1.5px solid var(--line);border-radius:6px;padding:.45em 6px .15em;line-height:1.4;background:var(--card);flex:none}
+.pill{background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;border-radius:999px;text-align:center;padding:.5em 12px .3em;margin:4px -10px -14px;white-space:nowrap;line-height:1.5;align-self:center}
+#g4,#g5{padding:0}
+#g1,#g2,#g3{min-width:380px} @media (max-width:640px){#g1,#g2,#g3{min-width:270px}}
+@media (max-width:640px){
+ .kids{gap:16px}
+ .nd.b{font-size:15px}
+ .pill{font-size:10.5px;margin:4px -4px -12px;padding:.5em 8px .3em}
+ .lf .nd.b{width:84px} .lf .ex{font-size:14px;min-width:0}
+ .grp{padding:7px} .dash{padding:6px 6px 0} .in{padding:7px}
+}
+/* tables */
+.tb{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:15px;background:var(--card)}
+.tb th{background:var(--soft);font-weight:700;padding:8px 6px;border:1px solid var(--line);font-size:14px;line-height:1.9}
+.tb td{border:1px solid var(--line);padding:6px 8px;vertical-align:middle;line-height:2}
+.tb td.hn{font-weight:700;white-space:nowrap;color:var(--g);text-align:center}
+.tb td.zhc{font-size:14px;line-height:1.7}
+.ct td,.ct th{text-align:center;white-space:nowrap}
+.ct tr.hl td{background:var(--g2)}
+.ct tr.kn td{font-weight:700}
+.tscroll{overflow-x:auto}
+.gk{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.gb{border:1.5px solid var(--ink);display:inline-block;padding:.5em 2px 0;line-height:1.35;margin:0 1px}
+footer{margin-top:30px;font-size:12px;color:var(--sub)} footer a{color:var(--sub)}
+@media (max-width:600px){.tb{font-size:14px} .tb.wide{min-width:620px}}
+</style></head><body>
+<div class="wrap">
+<div class="bar"><a class="back" href="../index.html" aria-label="回日語教室">‹</a><div class="tabs" id="tabs"><button data-p="hinshi" class="on"><ruby>品詞<rt>ひんし</rt></ruby></button><button data-p="katsuyo"><ruby>動詞<rt>どうし</rt></ruby>の<ruby>活用<rt>かつよう</rt></ruby></button></div>
+<button class="sw" id="tKana" aria-pressed="true"><span class="tr"></span>假名</button></div>
+<h1><ruby>日本語<rt>にほんご</rt></ruby>の<ruby>基本<rt>きほん</rt></ruby></h1>
+
+<div class="pane on" id="p-hinshi">
+<h2><ruby>単語<rt>たんご</rt></ruby>の<ruby>分類<rt>ぶんるい</rt></ruby></h2>
+<div class="chart-wrap"><div class="chart" id="chart"><svg class="ln" id="ln"></svg><div class="br"><div class="nd t" id="tango"><ruby>単語<rt>たんご</rt></ruby></div><div class="kids"><div class="br"><div class="nd l" id="l1"><ruby>単独<rt>たんどく</rt></ruby>で<ruby>文節<rt>ぶんせつ</rt></ruby>を<ruby>作<rt>つく</rt></ruby>れる</div><div class="kids"><div class="br"><div class="nd b" id="jiritsu"><ruby>自立語<rt>じりつご</rt></ruby></div><div class="kids"><div class="br"><div class="nd l" id="a1"><ruby>活用<rt>かつよう</rt></ruby>がある</div><div class="kids"><div class="grp gray rw" id="g1"><div class="gl"><ruby>用言<rt>ようげん</rt></ruby></div><div class="lv"><div class="lf"><div class="nd b"><ruby>動詞<rt>どうし</rt></ruby></div><div class="ex"><ruby>書<rt>か</rt></ruby>く・<ruby>食<rt>た</rt></ruby>べる・<ruby>来<rt>く</rt></ruby>る</div></div><div class="lf"><div class="nd b"><ruby>形容詞<rt>けいようし</rt></ruby></div><div class="ex"><ruby>大<rt>おお</rt></ruby>きい・<ruby>楽<rt>たの</rt></ruby>しい</div></div><div class="lf"><div class="nd b"><ruby>形容動詞<rt>けいようどうし</rt></ruby></div><div class="ex"><ruby>便利<rt>べんり</rt></ruby>な・<ruby>静<rt>しず</rt></ruby>かな</div></div></div></div></div></div><div class="br"><div class="nd l" id="a2"><ruby>活用<rt>かつよう</rt></ruby>がない</div><div class="kids"><div class="grp dash" id="g2"><div class="gray in rw"><div class="gl"><ruby>体言<rt>たいげん</rt></ruby></div><div class="lv"><div class="lf"><div class="nd b"><ruby>名詞<rt>めいし</rt></ruby></div><div class="ex"><ruby>本<rt>ほん</rt></ruby>・<ruby>雪<rt>ゆき</rt></ruby>・<ruby>勉強<rt>べんきょう</rt></ruby></div></div></div></div><div class="pill"><ruby>単独<rt>たんどく</rt></ruby>で<ruby>主語<rt>しゅご</rt></ruby>になれる</div></div><div class="grp dash" id="g3"><div class="lf"><div class="nd b"><ruby>副詞<rt>ふくし</rt></ruby></div><div class="ex">とても・ゆっくり</div></div><div class="lf"><div class="nd b"><ruby>連体詞<rt>れんたいし</rt></ruby></div><div class="ex">この・<ruby>大<rt>おお</rt></ruby>きな</div></div><div class="lf"><div class="nd b"><ruby>接続詞<rt>せつぞくし</rt></ruby></div><div class="ex">そして・でも</div></div><div class="lf"><div class="nd b"><ruby>感動詞<rt>かんどうし</rt></ruby></div><div class="ex">はい・ええと</div></div><div class="pill"><ruby>単独<rt>たんどく</rt></ruby>で<ruby>主語<rt>しゅご</rt></ruby>になれない</div></div></div></div></div></div></div></div><div class="br"><div class="nd l" id="l2"><ruby>単独<rt>たんどく</rt></ruby>で<ruby>文節<rt>ぶんせつ</rt></ruby>を<ruby>作<rt>つく</rt></ruby>れない</div><div class="kids"><div class="br"><div class="nd b" id="fuzoku"><ruby>付属語<rt>ふぞくご</rt></ruby></div><div class="kids"><div class="br"><div class="nd l" id="a3"><ruby>活用<rt>かつよう</rt></ruby>がある</div><div class="kids"><div class="grp" id="g4"><div class="lf"><div class="nd b"><ruby>助動詞<rt>じょどうし</rt></ruby></div><div class="ex">ます・です・た</div></div></div></div></div><div class="br"><div class="nd l" id="a4"><ruby>活用<rt>かつよう</rt></ruby>がない</div><div class="kids"><div class="grp" id="g5"><div class="lf"><div class="nd b"><ruby>助詞<rt>じょし</rt></ruby></div><div class="ex">が・を・に・は</div></div></div></div></div></div></div></div></div></div></div></div></div>
+<h2><ruby>品詞<rt>ひんし</rt></ruby>の<ruby>一覧<rt>いちらん</rt></ruby></h2>
+<div class="tscroll"><table class="tb wide"><colgroup><col style="width:13%"><col style="width:11%"><col style="width:7%"><col style="width:40%"><col></colgroup><tr><th>品詞</th><th>自立語<br>付属語</th><th>活用</th><th>作用</th><th>例</th></tr><tr><td class="hn"><ruby>動詞<rt>どうし</rt></ruby></td><td><ruby>自立語<rt>じりつご</rt></ruby></td><td>有</td><td class="zhc">敘述動作、作用、存在。辞書形的最後一個音在う段。</td><td><ruby>書<rt>か</rt></ruby>く・<ruby>食<rt>た</rt></ruby>べる・<ruby>来<rt>く</rt></ruby>る・する・ある</td></tr><tr><td class="hn"><ruby>形容詞<rt>けいようし</rt></ruby></td><td><ruby>自立語<rt>じりつご</rt></ruby></td><td>有</td><td class="zhc">表示性質、狀態、感覺，可以修飾名詞，也能當述語。辞書形以「い」結尾（い形容詞）。</td><td><ruby>大<rt>おお</rt></ruby>きい・<ruby>楽<rt>たの</rt></ruby>しい・<ruby>赤<rt>あか</rt></ruby>い</td></tr><tr><td class="hn"><ruby>形容動詞<rt>けいようどうし</rt></ruby></td><td><ruby>自立語<rt>じりつご</rt></ruby></td><td>有</td><td class="zhc">和形容詞作用相同，修飾名詞時接「な」（な形容詞）。</td><td><ruby>便利<rt>べんり</rt></ruby>な・<ruby>静<rt>しず</rt></ruby>かな・<ruby>好<rt>す</rt></ruby>きな</td></tr><tr><td class="hn"><ruby>名詞<rt>めいし</rt></ruby></td><td><ruby>自立語<rt>じりつご</rt></ruby></td><td>無</td><td class="zhc">表示人、事、物的名稱。可以單獨當主語，加「だ／です」可以當述語。</td><td><ruby>本<rt>ほん</rt></ruby>・<ruby>雪<rt>ゆき</rt></ruby>・<ruby>図書館<rt>としょかん</rt></ruby>・<ruby>勉強<rt>べんきょう</rt></ruby></td></tr><tr><td class="hn"><ruby>副詞<rt>ふくし</rt></ruby></td><td><ruby>自立語<rt>じりつご</rt></ruby></td><td>無</td><td class="zhc">主要修飾動詞、形容詞、其他副詞。</td><td>とても・ゆっくり・たぶん</td></tr><tr><td class="hn"><ruby>連体詞<rt>れんたいし</rt></ruby></td><td><ruby>自立語<rt>じりつご</rt></ruby></td><td>無</td><td class="zhc">只修飾名詞。</td><td>この・その・あの・<ruby>大<rt>おお</rt></ruby>きな</td></tr><tr><td class="hn"><ruby>接続詞<rt>せつぞくし</rt></ruby></td><td><ruby>自立語<rt>じりつご</rt></ruby></td><td>無</td><td class="zhc">連接句子和句子。</td><td>そして・でも・それから</td></tr><tr><td class="hn"><ruby>感動詞<rt>かんどうし</rt></ruby></td><td><ruby>自立語<rt>じりつご</rt></ruby></td><td>無</td><td class="zhc">可以單獨成句，表示感嘆、回應、招呼。</td><td>はい・いいえ・ええと・もしもし</td></tr><tr><td class="hn"><ruby>助動詞<rt>じょどうし</rt></ruby></td><td><ruby>付属語<rt>ふぞくご</rt></ruby></td><td>有</td><td class="zhc">接在動詞、形容詞、名詞等後面，增添意思。</td><td>ます・です・た・ない</td></tr><tr><td class="hn"><ruby>助詞<rt>じょし</rt></ruby></td><td><ruby>付属語<rt>ふぞくご</rt></ruby></td><td>無</td><td class="zhc">接在名詞或動詞等後面，表示詞和詞之間的關係或說話者的語氣。</td><td>が・を・に・は・よ</td></tr></table></div>
+</div>
+
+<div class="pane" id="p-katsuyo">
+<h2><ruby>五十音<rt>ごじゅうおん</rt></ruby>と<ruby>動詞<rt>どうし</rt></ruby></h2>
+<div class="tscroll"><table class="tb ct wide"><tr><th><span class="gb"><ruby>語幹<rt>ごかん</rt></ruby></span>・<span class="gk"><ruby>語尾<rt>ごび</rt></ruby></span></th><th><ruby>否定形<rt>ひていけい</rt></ruby></th><th>ます<ruby>形<rt>けい</rt></ruby></th><th><ruby>辞書形<rt>じしょけい</rt></ruby></th><th><ruby>可能形<rt>かのうけい</rt></ruby></th><th><ruby>意向形<rt>いこうけい</rt></ruby></th></tr>
+<tr class="hl"><td><span class="gb"><ruby>書<rt>か</rt></ruby></span><span class="gk">く</span></td><td><span class="gb"><ruby>書<rt>か</rt></ruby></span><span class="gk">か</span>ない</td><td><span class="gb"><ruby>書<rt>か</rt></ruby></span><span class="gk">き</span>ます</td><td><span class="gb"><ruby>書<rt>か</rt></ruby></span><span class="gk">く</span></td><td><span class="gb"><ruby>書<rt>か</rt></ruby></span><span class="gk">け</span>る</td><td><span class="gb"><ruby>書<rt>か</rt></ruby></span><span class="gk">こ</span>う</td></tr>
+<tr class="kn"><td></td><td>あ</td><td>い</td><td>う</td><td>え</td><td>お</td></tr>
+<tr><td></td><td>か</td><td>き</td><td>く</td><td>け</td><td>こ</td></tr>
+<tr><td></td><td>さ</td><td>し</td><td>す</td><td>せ</td><td>そ</td></tr>
+<tr><td></td><td>た</td><td>ち</td><td>つ</td><td>て</td><td>と</td></tr></table></div>
+<h2><ruby>動詞<rt>どうし</rt></ruby>のグループ</h2>
+<div class="tscroll"><table class="tb ct wide"><tr><th>グループ</th><th>ほかの<ruby>名前<rt>なまえ</rt></ruby></th><th><ruby>否定形<rt>ひていけい</rt></ruby></th><th>ます<ruby>形<rt>けい</rt></ruby></th><th><ruby>辞書形<rt>じしょけい</rt></ruby></th><th><ruby>可能形<rt>かのうけい</rt></ruby></th><th><ruby>意向形<rt>いこうけい</rt></ruby></th></tr>
+<tr><td><ruby>Ⅰ類<rt>るい</rt></ruby></td><td><ruby>五段動詞<rt>ごだんどうし</rt></ruby></td><td><span class="gb"><ruby>書<rt>か</rt></ruby></span><span class="gk">か</span>ない</td><td><span class="gb"><ruby>書<rt>か</rt></ruby></span><span class="gk">き</span>ます</td><td><span class="gb"><ruby>書<rt>か</rt></ruby></span><span class="gk">く</span></td><td><span class="gb"><ruby>書<rt>か</rt></ruby></span><span class="gk">け</span>る</td><td><span class="gb"><ruby>書<rt>か</rt></ruby></span><span class="gk">こ</span>う</td></tr>
+<tr><td rowspan="2"><ruby>Ⅱ類<rt>るい</rt></ruby></td><td><ruby>上一段動詞<rt>かみいちだんどうし</rt></ruby></td><td><span class="gb"><ruby>起<rt>お</rt></ruby>き</span>ない</td><td><span class="gb"><ruby>起<rt>お</rt></ruby>き</span>ます</td><td><span class="gb"><ruby>起<rt>お</rt></ruby>き</span>る</td><td><span class="gb"><ruby>起<rt>お</rt></ruby>き</span>られる</td><td><span class="gb"><ruby>起<rt>お</rt></ruby>き</span>よう</td></tr>
+<tr><td><ruby>下一段動詞<rt>しもいちだんどうし</rt></ruby></td><td><span class="gb"><ruby>食<rt>た</rt></ruby>べ</span>ない</td><td><span class="gb"><ruby>食<rt>た</rt></ruby>べ</span>ます</td><td><span class="gb"><ruby>食<rt>た</rt></ruby>べ</span>る</td><td><span class="gb"><ruby>食<rt>た</rt></ruby>べ</span>られる</td><td><span class="gb"><ruby>食<rt>た</rt></ruby>べ</span>よう</td></tr>
+<tr><td rowspan="3"><ruby>Ⅲ類<rt>るい</rt></ruby></td><td>カ<ruby>行変格<rt>ぎょうへんかく</rt></ruby></td><td><ruby>来<rt>こ</rt></ruby>ない</td><td><ruby>来<rt>き</rt></ruby>ます</td><td><ruby>来<rt>く</rt></ruby>る</td><td><ruby>来<rt>こ</rt></ruby>られる</td><td><ruby>来<rt>こ</rt></ruby>よう</td></tr>
+<tr><td rowspan="2">サ<ruby>行変格<rt>ぎょうへんかく</rt></ruby></td><td>しない</td><td>します</td><td>する</td><td>できる</td><td>しよう</td></tr>
+<tr><td><span class="gb"><ruby>勉強<rt>べんきょう</rt></ruby></span><span class="gk">し</span>ない</td><td><span class="gb"><ruby>勉強<rt>べんきょう</rt></ruby></span><span class="gk">し</span>ます</td><td><span class="gb"><ruby>勉強<rt>べんきょう</rt></ruby></span><span class="gk">す</span>る</td><td><span class="gb"><ruby>勉強<rt>べんきょう</rt></ruby></span><span class="gk">でき</span>る</td><td><span class="gb"><ruby>勉強<rt>べんきょう</rt></ruby></span><span class="gk">し</span>よう</td></tr></table></div>
+<table class="tb"><tr><th>辞書形</th><th>グループ</th><th>例</th></tr>
+<tr><td>語尾不是「る」</td><td><ruby>Ⅰ類<rt>るい</rt></ruby></td><td><ruby>書<rt>か</rt></ruby>く・<ruby>飲<rt>の</rt></ruby>む・<ruby>待<rt>ま</rt></ruby>つ</td></tr>
+<tr><td>あ段・う段・お段＋る</td><td><ruby>Ⅰ類<rt>るい</rt></ruby></td><td><ruby>始<rt>はじ</rt></ruby>まる・<ruby>作<rt>つく</rt></ruby>る・<ruby>乗<rt>の</rt></ruby>る</td></tr>
+<tr><td>イ段音＋る／エ段音＋る</td><td><ruby>Ⅱ類<rt>るい</rt></ruby>（大部分）</td><td><ruby>起<rt>お</rt></ruby>きる・<ruby>見<rt>み</rt></ruby>る・<ruby>食<rt>た</rt></ruby>べる・<ruby>寝<rt>ね</rt></ruby>る</td></tr>
+<tr><td>イ段音＋る／エ段音＋る</td><td><ruby>Ⅰ類<rt>るい</rt></ruby>（例外）</td><td><ruby>帰<rt>かえ</rt></ruby>る（<ruby>帰<rt>かえ</rt></ruby>ります）・<ruby>入<rt>はい</rt></ruby>る（<ruby>入<rt>はい</rt></ruby>ります）・<ruby>知<rt>し</rt></ruby>る（<ruby>知<rt>し</rt></ruby>ります）</td></tr>
+<tr><td>来る・する</td><td><ruby>Ⅲ類<rt>るい</rt></ruby></td><td><ruby>来<rt>く</rt></ruby>る・する・<ruby>勉強<rt>べんきょう</rt></ruby>する</td></tr></table>
+<h2>て<ruby>形<rt>けい</rt></ruby></h2>
+<table class="tb"><tr><th colspan="3">Ⅰ類（五段動詞）</th></tr><tr><td>① <ruby>促音便<rt>そくおんびん</rt></ruby></td><td>う・つ・る → って</td><td><ruby>買<rt>か</rt></ruby>う → <ruby>買<rt>か</rt></ruby>って　<ruby>待<rt>ま</rt></ruby>つ → <ruby>待<rt>ま</rt></ruby>って　<ruby>帰<rt>かえ</rt></ruby>る → <ruby>帰<rt>かえ</rt></ruby>って</td></tr><tr><td>② イ<ruby>音便<rt>おんびん</rt></ruby></td><td>く → いて　ぐ → いで</td><td><ruby>書<rt>か</rt></ruby>く → <ruby>書<rt>か</rt></ruby>いて　<ruby>急<rt>いそ</rt></ruby>ぐ → <ruby>急<rt>いそ</rt></ruby>いで</td></tr><tr><td>③ <ruby>鼻音便<rt>びおんびん</rt></ruby></td><td>む・ぶ・ぬ → んで</td><td><ruby>飲<rt>の</rt></ruby>む → <ruby>飲<rt>の</rt></ruby>んで　<ruby>呼<rt>よ</rt></ruby>ぶ → <ruby>呼<rt>よ</rt></ruby>んで　<ruby>死<rt>し</rt></ruby>ぬ → <ruby>死<rt>し</rt></ruby>んで</td></tr><tr><td>④ <ruby>不音便<rt>ふおんびん</rt></ruby></td><td>す → して</td><td><ruby>貸<rt>か</rt></ruby>す → <ruby>貸<rt>か</rt></ruby>して</td></tr><tr><td>＊</td><td><ruby>行<rt>い</rt></ruby>く → <ruby>行<rt>い</rt></ruby>って</td><td></td></tr></table><table class="tb"><tr><th>グループ</th><th>て形</th><th>例</th></tr>
+<tr><td><ruby>Ⅱ類<rt>るい</rt></ruby></td><td>る → て</td><td><ruby>食<rt>た</rt></ruby>べる → <ruby>食<rt>た</rt></ruby>べて　<ruby>見<rt>み</rt></ruby>る → <ruby>見<rt>み</rt></ruby>て</td></tr>
+<tr><td><ruby>Ⅲ類<rt>るい</rt></ruby></td><td>—</td><td><ruby>来<rt>く</rt></ruby>る → <ruby>来<rt>き</rt></ruby>て　する → して</td></tr></table>
+</div>
+
+<footer>參考：<a href="https://japanese-language-education.com/hinshi/" target="_blank" rel="noopener">日本語の品詞とは？（日本語教育）</a>・<a href="https://www.data-green.jp/part_of_speech/" target="_blank" rel="noopener">品詞の種類と文字起こし（データグリーン）</a>　v1.6</footer>
+</div>
+<script>
+try{const t=JSON.parse(localStorage.getItem("jp_theme"));if(t)document.body.dataset.theme=t}catch(e){}
+const tabs=document.getElementById("tabs");
+function show(p){document.querySelectorAll(".pane").forEach(e=>e.classList.toggle("on",e.id==="p-"+p));tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));try{history.replaceState(null,"","#"+p)}catch(e){};draw()}
+tabs.onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.p)};
+const k=document.getElementById("tKana");k.onclick=()=>{const on=k.getAttribute("aria-pressed")!=="true";k.setAttribute("aria-pressed",on);document.body.classList.toggle("nokana",!on);draw()};
+const E=[["tango","l1"],["tango","l2"],["l1","jiritsu"],["l2","fuzoku"],["jiritsu","a1"],["jiritsu","a2"],["fuzoku","a3"],["fuzoku","a4"],["a1","g1"],["a2","g2"],["a2","g3"],["a3","g4"],["a4","g5"]];
+function draw(){const c=document.getElementById("chart");if(!c||!c.offsetParent)return;const svg=document.getElementById("ln");const cr=c.getBoundingClientRect();let d="";
+ const box=id=>{const r=document.getElementById(id).getBoundingClientRect();return {l:r.left-cr.left,r:r.right-cr.left,y:r.top-cr.top+r.height/2}};
+ const groups={};E.forEach(([p,ch])=>{(groups[p]=groups[p]||[]).push(ch)});
+ for(const p in groups){const P=box(p);const kids=groups[p].map(box);const lx=Math.min(...kids.map(k=>k.l));const mx=P.r+(lx-P.r)/2;
+  d+=`M${P.r} ${P.y}H${mx}`;const ys=kids.map(k=>k.y).concat([P.y]);d+=`M${mx} ${Math.min(...ys)}V${Math.max(...ys)}`;
+  kids.forEach(k=>{d+=`M${mx} ${k.y}H${k.l}`})}
+ svg.innerHTML=`<path d="${d}"/>`}
+addEventListener("resize",draw);addEventListener("load",draw);
+const h=location.hash.slice(1);if(h==="katsuyo")show(h);else draw();
+</script></body></html>
